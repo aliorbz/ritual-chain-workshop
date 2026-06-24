@@ -1,0 +1,7 @@
+node_modules/
+.npm-cache/
+.hardhat-local-cache/
+.next/
+out/
+artifacts/
+cache/

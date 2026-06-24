@@ -1,0 +1,26 @@
+{
+  "name": "ritual-chain-workshop",
+  "version": "1.0.0",
+  "description": "/hardhat -> Where we'll write the smart contract",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aliorbz/ritual-chain-workshop.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/aliorbz/ritual-chain-workshop/issues"
+  },
+  "homepage": "https://github.com/aliorbz/ritual-chain-workshop#readme",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^7.0.0",
+    "dotenv": "^17.4.2",
+    "hardhat": "^3.9.0"
+  }
+}

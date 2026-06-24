@@ -2,11 +2,16 @@
   "name": "hardhat",
   "version": "1.0.0",
   "type": "module",
+  "scripts": {
+    "build": "hardhat build",
+    "test": "hardhat test",
+    "deploy:ritual": "hardhat run scripts/deploy.ts --network ritual"
+  },
   "devDependencies": {
     "@nomicfoundation/hardhat-ignition": "^3.1.7",
     "@nomicfoundation/hardhat-toolbox-viem": "^5.0.7",
     "@types/node": "^22.20.0",
-    "forge-std": "github:foundry-rs/forge-std#v1.9.4",
+    "forge-std": "https://codeload.github.com/foundry-rs/forge-std/tar.gz/1eea5bae12ae557d589f9f0f0edae2faa47cb262",
     "hardhat": "^3.9.0",
     "typescript": "~6.0.3",
     "viem": "^2.53.1"

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useAccount, usePublicClient } from "wagmi";
+import { useNow } from "@/hooks/useNow";
 import aiJudgeAbi from "@/abi/AIJudge";
 import { contractAddress, executorAddress } from "@/config/contract";
 import { ritualChain } from "@/config/wagmi";
@@ -27,6 +28,7 @@ export function JudgeAll({
 }) {
   const { address } = useAccount();
   const publicClient = usePublicClient({ chainId: ritualChain.id });
+  const now = useNow();
   const [gathering, setGathering] = useState(false);
   const [gatherError, setGatherError] = useState<string | null>(null);
   const tx = useWriteTx(() => onJudged());
@@ -38,7 +40,13 @@ export function JudgeAll({
   const count = Number(bounty.submissionCount);
 
   // Gate per spec: owner only, has submissions, not yet judged.
-  if (!isOwner || bounty.judged || bounty.finalized || count === 0) {
+  if (
+    !isOwner ||
+    bounty.judged ||
+    bounty.finalized ||
+    count === 0 ||
+    Number(bounty.revealDeadline) > now / 1000
+  ) {
     return null;
   }
 
