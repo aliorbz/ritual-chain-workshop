@@ -88,6 +88,23 @@ contract AIJudgeTest is Test {
         judge.revealAnswer(bountyId, answer, salt);
     }
 
+    function test_RevealAfterRevealDeadlineFails() public {
+        bytes32 salt = bytes32("salt");
+        string memory answer = "Use commit-reveal.";
+
+        vm.prank(alice);
+        judge.submitCommitment(
+            bountyId,
+            commitmentFor(answer, salt, alice, bountyId)
+        );
+
+        vm.warp(revealDeadline + 1);
+
+        vm.prank(alice);
+        vm.expectRevert(bytes("reveal closed"));
+        judge.revealAnswer(bountyId, answer, salt);
+    }
+
     function test_DuplicateCommitmentFails() public {
         bytes32 commitment = commitmentFor(
             "Use commit-reveal.",
