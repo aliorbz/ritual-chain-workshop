@@ -89,8 +89,20 @@ https://github.com/aliorbz/ritual-chain-workshop.git
 
 ## Architecture Note
 
-Commit-reveal protects submissions on a public chain by hiding the answer until after the commit phase closes. The tradeoff is that participants must come back for the reveal phase, and unrevealed commitments are intentionally discarded. This is simple, auditable, and chain-native, but it does not hide revealed answers from the public once judging begins. A Ritual-native TEE hidden-submission design could keep answers encrypted or private until the executor judges them, reducing the participant burden and preserving more privacy. The TEE approach is stronger for secrecy but depends more heavily on off-chain executor guarantees, attestation, and the exact Ritual precompile interface. This project uses commit-reveal because it satisfies the Required Track with clear on-chain enforcement while still batching all revealed answers into one Ritual LLM judging call.
+At first, my instinct was to keep submissions public because that is the simplest way to build a bounty system. But while working through the workshop problem, it became obvious why that creates unfair incentives. If answers are visible immediately, later participants can read earlier submissions, combine ideas, and submit stronger versions without doing the original thinking.
+
+The commit-reveal approach solves that in a simple way. During submission, participants only send a commitment hash instead of the real answer. That means everyone can prove they submitted something before the deadline without exposing their work. After submissions close, participants reveal their actual answer and the contract verifies that it matches the original commitment.
+
+The tradeoff is that users now have to come back and reveal manually, and anyone who forgets loses eligibility. But the design stays transparent, easy to verify, and works entirely on-chain.
+
+Compared to that, a Ritual-native approach could go further by keeping answers encrypted until judging happens inside a TEE-backed execution flow. That would reduce information leakage and make the experience smoother for users, but it also introduces more complexity and trust in the privacy infrastructure. For this assignment I stayed with commit-reveal because it keeps the system understandable while still allowing Ritual to judge submissions together in a single batch.
 
 ## Reflection
 
-The hardest part I struggled with was getting the timing model right without making the owner or submitters too powerful. A direct-submit bounty is easier to demo, but it leaks every answer before the deadline and lets later submitters copy or adapt from earlier ones. Commit-reveal fixes that by making the first transaction only a hash, but it introduces a second phase where honest users can forget to reveal. I chose to make unrevealed commitments ineligible because the judge cannot fairly score answers that were never opened on-chain. I also kept judging as a single batch call so the AI sees the full set of eligible submissions at once and the contract avoids a one-call-per-answer pattern. For local tests, the contract stores the provided judging bytes on the Hardhat chain so finalize behavior can be tested without the live Ritual precompile. On Ritual, the same `judgeAll` path calls the LLM precompile and stores the returned review bytes.
+Building this changed how I think about fairness in AI systems a little haha. Before this, I mostly thought about the quality of judging, but not about what information people have access to before judging even starts.
+
+I think the rules, reward amount, deadlines and final outcome should stay public because participants need to trust the process. But the submissions themselves should stay hidden during the active phase, otherwise people can copy ideas or adapt their answers after seeing others.
+
+AI is useful for comparing submissions consistently and helping rank answers against a rubric, especially when there are many entries. But I do not think AI should automatically decide who gets paid. The final decision should still involve a human because context, judgment and responsibility matter.
+
+What felt interesting about this is that fairness was not solved by making the AI smarter. It was solved by changing when information becomes visible.
